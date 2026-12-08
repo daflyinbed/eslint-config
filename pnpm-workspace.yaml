@@ -1,9 +1,5 @@
 catalogMode: prefer
-
 minimumReleaseAgeExcludePrune: true
-minimumReleaseAgeExclude:
-  - eslint-plugin-yml@3.5.0
-
 strictPeerDependencies: false
 shellEmulator: true
 
