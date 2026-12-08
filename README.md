@@ -436,6 +436,40 @@ This requires explicit function return types in the selected library files while
 preserving the application behavior elsewhere. Adjust the library paths to match
 your workspace.
 
+### Type Aware Rules
+
+You can optionally enable the [type aware rules](https://typescript-eslint.io/linting/typed-linting/) by passing the options object to the `typescript` config:
+
+```js
+// eslint.config.js
+import xwbx from "@xwbx/eslint-config";
+
+export default xwbx({
+  typescript: {
+    tsconfigPath: "tsconfig.json",
+  },
+});
+```
+
+Type aware rules apply to TypeScript and TSX files by default, using
+`["**/*.?([cm])ts", "**/*.?([cm])tsx"]`. Vue files are excluded by default because
+type aware linting can substantially increase lint time. To opt in for Vue files,
+enable Vue support and include them in `filesTypeAware` while retaining the
+TypeScript and TSX patterns:
+
+```js
+// eslint.config.js
+import xwbx from "@xwbx/eslint-config";
+
+export default xwbx({
+  vue: true,
+  typescript: {
+    tsconfigPath: "tsconfig.json",
+    filesTypeAware: ["**/*.?([cm])ts", "**/*.?([cm])tsx", "**/*.vue"],
+  },
+});
+```
+
 ### Vue
 
 Vue support is detected automatically by checking if `vue` is installed in your project. You can also explicitly enable/disable it:
