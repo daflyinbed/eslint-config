@@ -11691,7 +11691,7 @@ type UnicornNameReplacements = [] | [{
   extendDefaultReplacements?: boolean;
   replacements?: _UnicornNameReplacements_NameReplacements;
   extendDefaultAllowList?: boolean;
-  allowList?: _UnicornNameReplacements_BooleanObject;
+  allowList?: _UnicornNameReplacements_BooleanObject1;
   ignore?: (string | {
     [k: string]: unknown | undefined;
   })[];
