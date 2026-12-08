@@ -1,9 +1,8 @@
 catalogMode: prefer
 
+minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - eslint-plugin-yml@3.5.0
-
-minimumReleaseAgeExcludePrune: true
 
 strictPeerDependencies: false
 shellEmulator: true
@@ -13,6 +12,7 @@ packages:
 
 allowBuilds:
   esbuild: true
+
 onlyBuiltDependencies:
   - esbuild
   - unrs-resolver
@@ -85,7 +85,7 @@ catalogs:
     eslint-plugin-n: ^18.2.2
     eslint-plugin-no-only-tests: ^3.4.0
     eslint-plugin-perfectionist: ^5.10.0
-    eslint-plugin-pnpm: ^1.6.1
+    eslint-plugin-pnpm: 1.9.1
     eslint-plugin-regexp: ^3.1.1
     eslint-plugin-toml: ^1.4.0
     eslint-plugin-unicorn: ^72.0.0

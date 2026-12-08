@@ -335,6 +335,13 @@ export interface OptionsPnpm extends OptionsIsInEditor {
    * @default false
    */
   sort?: boolean;
+
+  /**
+   * Enable stylistic rules for pnpm-workspace.yaml
+   *
+   * @default true
+   */
+  stylistic?: boolean;
 }
 
 export interface OptionsUnoCSS extends OptionsOverrides {
