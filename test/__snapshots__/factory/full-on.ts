@@ -790,7 +790,7 @@
     "ignores": [
       "**/*.md",
     ],
-    "name": "antfu/typescript/erasable-syntax-only",
+    "name": "xwbx/typescript/erasable-syntax-only",
     "plugins": [
       "erasable-syntax-only",
     ],
