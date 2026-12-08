@@ -1,6 +1,8 @@
+ignoreWorkspaceRootCheck: true
 catalogMode: prefer
 minimumReleaseAgeExcludePrune: true
 strictPeerDependencies: false
+shamefullyHoist: true
 shellEmulator: true
 
 packages:
