@@ -18,7 +18,7 @@ export async function unicorn(
       name: "xwbx/unicorn/rules",
       rules: {
         ...(allRecommended
-          ? (pluginUnicorn.configs.recommended.rules as any)
+          ? pluginUnicorn.configs.recommended.rules
           : {
               "unicorn/catch-error-name": "error",
               "unicorn/consistent-empty-array-spread": "error",
@@ -27,8 +27,6 @@ export async function unicorn(
               "unicorn/escape-case": "error",
               "unicorn/explicit-length-check": "error",
               "unicorn/new-for-builtins": "error",
-              // disabled for better bundle size
-              // 'unicorn/no-array-callback-reference': 'error',
               "unicorn/no-array-method-this-argument": "error",
               "unicorn/no-array-push-push": "error",
               "unicorn/no-await-in-promise-methods": "error",
@@ -75,8 +73,6 @@ export async function unicorn(
               "unicorn/prefer-string-slice": "error",
               "unicorn/prefer-string-starts-ends-with": "error",
               "unicorn/prefer-string-trim-start-end": "error",
-              // top level await is not supported in all environments
-              // 'unicorn/prefer-top-level-await': 'error',
               "unicorn/prefer-type-error": "error",
               "unicorn/throw-new-error": "error",
             }),

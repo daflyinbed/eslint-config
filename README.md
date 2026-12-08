@@ -364,7 +364,7 @@ export default xwbx(
     },
   },
   {
-    // Without `files`, they are general rules for all files (Markdown excluded — see note below)
+    // Without `files`, they are general rules for all files (Markdown excluded, see note below)
     rules: {
       "style/semi": ["error", "never"],
     },

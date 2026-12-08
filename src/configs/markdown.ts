@@ -37,9 +37,11 @@ export async function markdown(
       files,
       ignores: [GLOB_MARKDOWN_IN_MARKDOWN],
       name: "xwbx/markdown/processor",
-      // `eslint-plugin-markdown` only creates virtual files for code blocks,
-      // but not the markdown file itself. We use `eslint-merge-processors` to
-      // add a pass-through processor for the markdown file itself.
+      /**
+       * `eslint-plugin-markdown` only creates virtual files for code blocks,
+       * but not the markdown file itself. We use `eslint-merge-processors` to
+       * add a pass-through processor for the markdown file itself.
+       */
       processor: mergeProcessors([
         markdown.processors!.markdown,
         processorPassThrough,

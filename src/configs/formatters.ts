@@ -42,65 +42,10 @@ function mergePrettierOptions(
   };
 }
 
-export async function formatters(
-  options?: OptionsFormatters,
-): Promise<TypedFlatConfigItem[]> {
-  let prettierOptions: PrettierOptions = {
-    endOfLine: "lf",
-    semi: true,
-    singleQuote: false,
-    tabWidth: 2,
-    trailingComma: "all",
-    useTabs: false,
-  };
-  const isPrettierPluginXmlInScope = isPackageInScope("@prettier/plugin-xml");
-  const defaultOptions = {
-    astro: isPackageInScope("prettier-plugin-astro"),
-    css: true,
-    graphql: true,
-    html: true,
-    markdown: true,
-    slidev: isPackageInScope("@slidev/cli"),
-    svelte: isPackageInScope("prettier-plugin-svelte"),
-    svg: isPrettierPluginXmlInScope,
-    xml: isPrettierPluginXmlInScope,
-    yaml: true,
-  };
-  if (!options) {
-    options = {
-      ...defaultOptions,
-    };
-  } else {
-    prettierOptions = {
-      ...defaultOptions,
-      ...options.prettierOptions,
-    };
-    options = {
-      ...defaultOptions,
-      ...options,
-    };
-  }
-  const needPluginXml = options.xml || options.svg;
-  await ensurePackages([
-    options.markdown && options.slidev ? "prettier-plugin-slidev" : undefined,
-    options.astro ? "prettier-plugin-astro" : undefined,
-    options.svelte ? "prettier-plugin-svelte" : undefined,
-    needPluginXml ? "@prettier/plugin-xml" : undefined,
-  ]);
-
-  if (options.slidev && options.markdown !== true)
-    throw new Error(
-      "`slidev` option only works when `markdown` is enabled with `prettier`",
-    );
-
-  const prettierXmlOptions = {
-    xmlQuoteAttributes: "double",
-    xmlSelfClosingSpace: true,
-    xmlSortAttributesByKey: false,
-    xmlWhitespaceSensitivity: "ignore",
-  };
-
-  const configs: TypedFlatConfigItem[] = [
+function buildBaseConfigs(
+  prettierOptions: PrettierOptions,
+): TypedFlatConfigItem[] {
+  return [
     {
       name: "xwbx/formatter/setup",
       plugins: {
@@ -197,113 +142,86 @@ export async function formatters(
       },
     },
   ];
+}
 
-  if (options.css ?? true) {
-    configs.push(
-      {
-        files: [GLOB_CSS, GLOB_POSTCSS],
-        languageOptions: {
-          parser: parserPlain,
-        },
-        name: "xwbx/formatter/css",
-        rules: {
-          "format/prettier": [
-            "error",
-            mergePrettierOptions(prettierOptions, { parser: "css" }),
-          ],
-        },
-      },
-      {
-        files: [GLOB_SCSS],
-        languageOptions: {
-          parser: parserPlain,
-        },
-        name: "xwbx/formatter/scss",
-        rules: {
-          "format/prettier": [
-            "error",
-            mergePrettierOptions(prettierOptions, { parser: "scss" }),
-          ],
-        },
-      },
-      {
-        files: [GLOB_LESS],
-        languageOptions: {
-          parser: parserPlain,
-        },
-        name: "xwbx/formatter/less",
-        rules: {
-          "format/prettier": [
-            "error",
-            mergePrettierOptions(prettierOptions, { parser: "less" }),
-          ],
-        },
-      },
-    );
-  }
+function buildCssConfigs(
+  prettierOptions: PrettierOptions,
+): TypedFlatConfigItem[] {
+  return (
+    [
+      [[GLOB_CSS, GLOB_POSTCSS], "css", "xwbx/formatter/css"],
+      [[GLOB_SCSS], "scss", "xwbx/formatter/scss"],
+      [[GLOB_LESS], "less", "xwbx/formatter/less"],
+    ] as const
+  ).map(([files, parser, name]) => ({
+    files: [...files],
+    languageOptions: {
+      parser: parserPlain,
+    },
+    name,
+    rules: {
+      "format/prettier": [
+        "error",
+        mergePrettierOptions(prettierOptions, { parser }),
+      ],
+    },
+  }));
+}
 
-  if (options.html) {
-    configs.push({
-      files: [GLOB_HTML],
-      languageOptions: {
-        parser: parserPlain,
-      },
-      name: "xwbx/formatter/html",
-      rules: {
-        "format/prettier": [
-          "error",
-          mergePrettierOptions(prettierOptions, { parser: "html" }),
-        ],
-      },
-    });
-  }
+function buildHtmlConfig(
+  prettierOptions: PrettierOptions,
+): TypedFlatConfigItem {
+  return {
+    files: [GLOB_HTML],
+    languageOptions: {
+      parser: parserPlain,
+    },
+    name: "xwbx/formatter/html",
+    rules: {
+      "format/prettier": [
+        "error",
+        mergePrettierOptions(prettierOptions, { parser: "html" }),
+      ],
+    },
+  };
+}
 
-  if (options.xml) {
-    configs.push({
-      files: [GLOB_XML],
-      languageOptions: {
-        parser: parserPlain,
-      },
-      name: "xwbx/formatter/xml",
-      rules: {
-        "format/prettier": [
-          "error",
-          mergePrettierOptions(
-            { ...prettierOptions, ...prettierXmlOptions },
-            { parser: "xml", plugins: ["@prettier/plugin-xml"] },
-          ),
-        ],
-      },
-    });
-  }
+function buildXmlLikeConfig(
+  prettierOptions: PrettierOptions,
+  prettierXmlOptions: PrettierOptions,
+  files: string[],
+  name: string,
+): TypedFlatConfigItem {
+  return {
+    files,
+    languageOptions: {
+      parser: parserPlain,
+    },
+    name,
+    rules: {
+      "format/prettier": [
+        "error",
+        mergePrettierOptions(
+          { ...prettierOptions, ...prettierXmlOptions },
+          { parser: "xml", plugins: ["@prettier/plugin-xml"] },
+        ),
+      ],
+    },
+  };
+}
 
-  if (options.svg) {
-    configs.push({
-      files: [GLOB_SVG],
-      languageOptions: {
-        parser: parserPlain,
-      },
-      name: "xwbx/formatter/svg",
-      rules: {
-        "format/prettier": [
-          "error",
-          mergePrettierOptions(
-            { ...prettierOptions, ...prettierXmlOptions },
-            { parser: "xml", plugins: ["@prettier/plugin-xml"] },
-          ),
-        ],
-      },
-    });
-  }
+function buildMarkdownConfigs(
+  options: OptionsFormatters,
+  prettierOptions: PrettierOptions,
+): TypedFlatConfigItem[] {
+  const GLOB_SLIDEV = !options.slidev
+    ? []
+    : options.slidev === true
+      ? ["**/slides.md"]
+      : options.slidev.files;
 
-  if (options.markdown) {
-    const GLOB_SLIDEV = !options.slidev
-      ? []
-      : options.slidev === true
-        ? ["**/slides.md"]
-        : options.slidev.files;
-
-    configs.push({
+  const configs: TypedFlatConfigItem[] = [
+    {
       files: [GLOB_MARKDOWN],
       ignores: GLOB_SLIDEV,
       languageOptions: {
@@ -319,124 +237,253 @@ export async function formatters(
           }),
         ],
       },
-    });
+    },
+  ];
 
-    if (options.slidev) {
-      configs.push({
-        files: GLOB_SLIDEV,
-        languageOptions: {
-          parser: parserPlain,
-        },
-        name: "xwbx/formatter/slidev",
-        rules: {
-          "format/prettier": [
-            "error",
-            mergePrettierOptions(prettierOptions, {
-              embeddedLanguageFormatting: "off",
-              parser: "slidev",
-              plugins: ["prettier-plugin-slidev"],
-            }),
-          ],
-        },
-      });
-    }
-  }
-
-  if (options.astro) {
-    configs.push(
-      {
-        files: [GLOB_ASTRO],
-        languageOptions: {
-          parser: parserPlain,
-        },
-        name: "xwbx/formatter/astro",
-        rules: {
-          "format/prettier": [
-            "error",
-            mergePrettierOptions(prettierOptions, {
-              parser: "astro",
-              plugins: ["prettier-plugin-astro"],
-            }),
-          ],
-        },
-      },
-      {
-        files: [GLOB_ASTRO, GLOB_ASTRO_TS],
-        name: "xwbx/formatter/astro/disables",
-        rules: {
-          "style/arrow-parens": "off",
-          "style/block-spacing": "off",
-          "style/comma-dangle": "off",
-          "style/indent": "off",
-          "style/no-multi-spaces": "off",
-          "style/quotes": "off",
-          "style/semi": "off",
-        },
-      },
-    );
-  }
-
-  if (options.svelte) {
-    configs.push(
-      {
-        files: [GLOB_SVELTE],
-        languageOptions: {
-          parser: parserPlain,
-        },
-        name: "xwbx/formatter/svelte",
-        rules: {
-          "format/prettier": [
-            "error",
-            mergePrettierOptions(prettierOptions, {
-              parser: "svelte",
-              plugins: ["prettier-plugin-svelte"],
-            }),
-          ],
-        },
-      },
-      {
-        files: [GLOB_SVELTE],
-        name: "xwbx/formatter/svelte/disables",
-        rules: {
-          "style/arrow-parens": "off",
-          "style/block-spacing": "off",
-          "style/comma-dangle": "off",
-          "style/indent": "off",
-          "style/no-multi-spaces": "off",
-          "style/quotes": "off",
-          "style/semi": "off",
-        },
-      },
-    );
-  }
-
-  if (options.graphql) {
+  if (options.slidev) {
     configs.push({
-      files: [GLOB_GRAPHQL],
+      files: GLOB_SLIDEV,
       languageOptions: {
         parser: parserPlain,
       },
-      name: "xwbx/formatter/graphql",
+      name: "xwbx/formatter/slidev",
       rules: {
         "format/prettier": [
           "error",
-          mergePrettierOptions(prettierOptions, { parser: "graphql" }),
+          mergePrettierOptions(prettierOptions, {
+            embeddedLanguageFormatting: "off",
+            parser: "slidev",
+            plugins: ["prettier-plugin-slidev"],
+          }),
         ],
       },
     });
   }
 
-  if (options.yaml) {
-    configs.push({
-      files: [GLOB_YAML],
-      name: "xwbx/formatter/yaml",
+  return configs;
+}
+
+function buildAstroConfigs(
+  prettierOptions: PrettierOptions,
+): TypedFlatConfigItem[] {
+  return [
+    {
+      files: [GLOB_ASTRO],
+      languageOptions: {
+        parser: parserPlain,
+      },
+      name: "xwbx/formatter/astro",
       rules: {
         "format/prettier": [
           "error",
-          mergePrettierOptions(prettierOptions, { parser: "yaml" }),
+          mergePrettierOptions(prettierOptions, {
+            parser: "astro",
+            plugins: ["prettier-plugin-astro"],
+          }),
         ],
       },
-    });
+    },
+    {
+      files: [GLOB_ASTRO, GLOB_ASTRO_TS],
+      name: "xwbx/formatter/astro/disables",
+      rules: {
+        "style/arrow-parens": "off",
+        "style/block-spacing": "off",
+        "style/comma-dangle": "off",
+        "style/indent": "off",
+        "style/no-multi-spaces": "off",
+        "style/quotes": "off",
+        "style/semi": "off",
+      },
+    },
+  ];
+}
+
+function buildSvelteConfigs(
+  prettierOptions: PrettierOptions,
+): TypedFlatConfigItem[] {
+  return [
+    {
+      files: [GLOB_SVELTE],
+      languageOptions: {
+        parser: parserPlain,
+      },
+      name: "xwbx/formatter/svelte",
+      rules: {
+        "format/prettier": [
+          "error",
+          mergePrettierOptions(prettierOptions, {
+            parser: "svelte",
+            plugins: ["prettier-plugin-svelte"],
+          }),
+        ],
+      },
+    },
+    {
+      files: [GLOB_SVELTE],
+      name: "xwbx/formatter/svelte/disables",
+      rules: {
+        "style/arrow-parens": "off",
+        "style/block-spacing": "off",
+        "style/comma-dangle": "off",
+        "style/indent": "off",
+        "style/no-multi-spaces": "off",
+        "style/quotes": "off",
+        "style/semi": "off",
+      },
+    },
+  ];
+}
+
+function buildGraphqlConfig(
+  prettierOptions: PrettierOptions,
+): TypedFlatConfigItem {
+  return {
+    files: [GLOB_GRAPHQL],
+    languageOptions: {
+      parser: parserPlain,
+    },
+    name: "xwbx/formatter/graphql",
+    rules: {
+      "format/prettier": [
+        "error",
+        mergePrettierOptions(prettierOptions, { parser: "graphql" }),
+      ],
+    },
+  };
+}
+
+function buildYamlConfig(
+  prettierOptions: PrettierOptions,
+): TypedFlatConfigItem {
+  return {
+    files: [GLOB_YAML],
+    name: "xwbx/formatter/yaml",
+    rules: {
+      "format/prettier": [
+        "error",
+        mergePrettierOptions(prettierOptions, { parser: "yaml" }),
+      ],
+    },
+  };
+}
+
+function resolveOptions(options?: OptionsFormatters): {
+  options: OptionsFormatters;
+  prettierOptions: PrettierOptions;
+} {
+  const isPrettierPluginXmlInScope = isPackageInScope("@prettier/plugin-xml");
+  const defaultOptions: OptionsFormatters = {
+    astro: isPackageInScope("prettier-plugin-astro"),
+    css: true,
+    graphql: true,
+    html: true,
+    markdown: true,
+    slidev: isPackageInScope("@slidev/cli"),
+    svelte: isPackageInScope("prettier-plugin-svelte"),
+    svg: isPrettierPluginXmlInScope,
+    xml: isPrettierPluginXmlInScope,
+    yaml: true,
+  };
+  const basePrettierOptions: PrettierOptions = {
+    endOfLine: "lf",
+    semi: true,
+    singleQuote: false,
+    tabWidth: 2,
+    trailingComma: "all",
+    useTabs: false,
+  };
+
+  if (!options)
+    return {
+      options: { ...defaultOptions },
+      prettierOptions: basePrettierOptions,
+    };
+
+  return {
+    options: { ...defaultOptions, ...options },
+    /**
+     * Preserve the original resolution: `defaultOptions` is spread into the
+     * prettier options here, not `basePrettierOptions`
+     */
+    prettierOptions: { ...defaultOptions, ...options.prettierOptions },
+  };
+}
+
+function getPackagesToEnsure(
+  options: OptionsFormatters,
+): (string | undefined)[] {
+  return [
+    options.markdown && options.slidev ? "prettier-plugin-slidev" : undefined,
+    options.astro ? "prettier-plugin-astro" : undefined,
+    options.svelte ? "prettier-plugin-svelte" : undefined,
+    options.xml || options.svg ? "@prettier/plugin-xml" : undefined,
+  ];
+}
+
+export async function formatters(
+  options?: OptionsFormatters,
+): Promise<TypedFlatConfigItem[]> {
+  const resolved = resolveOptions(options);
+  const prettierOptions = resolved.prettierOptions;
+  const resolvedOptions = resolved.options;
+
+  await ensurePackages(getPackagesToEnsure(resolvedOptions));
+
+  if (resolvedOptions.slidev && resolvedOptions.markdown !== true)
+    throw new Error(
+      "`slidev` option only works when `markdown` is enabled with `prettier`",
+    );
+
+  const prettierXmlOptions: PrettierOptions = {
+    xmlQuoteAttributes: "double",
+    xmlSelfClosingSpace: true,
+    xmlSortAttributesByKey: false,
+    xmlWhitespaceSensitivity: "ignore",
+  };
+
+  const configs = buildBaseConfigs(prettierOptions);
+
+  if (resolvedOptions.css ?? true)
+    configs.push(...buildCssConfigs(prettierOptions));
+
+  if (resolvedOptions.html) configs.push(buildHtmlConfig(prettierOptions));
+
+  if (resolvedOptions.xml) {
+    configs.push(
+      buildXmlLikeConfig(
+        prettierOptions,
+        prettierXmlOptions,
+        [GLOB_XML],
+        "xwbx/formatter/xml",
+      ),
+    );
   }
+
+  if (resolvedOptions.svg) {
+    configs.push(
+      buildXmlLikeConfig(
+        prettierOptions,
+        prettierXmlOptions,
+        [GLOB_SVG],
+        "xwbx/formatter/svg",
+      ),
+    );
+  }
+
+  if (resolvedOptions.markdown)
+    configs.push(...buildMarkdownConfigs(resolvedOptions, prettierOptions));
+
+  if (resolvedOptions.astro)
+    configs.push(...buildAstroConfigs(prettierOptions));
+
+  if (resolvedOptions.svelte)
+    configs.push(...buildSvelteConfigs(prettierOptions));
+
+  if (resolvedOptions.graphql)
+    configs.push(buildGraphqlConfig(prettierOptions));
+
+  if (resolvedOptions.yaml) configs.push(buildYamlConfig(prettierOptions));
+
   return configs;
 }

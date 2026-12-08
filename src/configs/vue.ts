@@ -41,8 +41,10 @@ export async function vue(
 
   return [
     {
-      // This allows Vue plugin to work with auto imports
-      // https://github.com/vuejs/eslint-plugin-vue/pull/2422
+      /**
+       * This allows Vue plugin to work with auto imports
+       * https://github.com/vuejs/eslint-plugin-vue/pull/2422
+       */
       languageOptions: {
         globals: {
           computed: "readonly",
@@ -77,9 +79,7 @@ export async function vue(
           },
           extraFileExtensions: [".vue"],
           parser: options.typescript
-            ? ((await interopDefault(
-                import("@typescript-eslint/parser"),
-              )) as any)
+            ? await interopDefault(import("@typescript-eslint/parser"))
             : null,
           sourceType: "module",
         },
@@ -99,7 +99,7 @@ export async function vue(
               }),
             ]),
       rules: {
-        ...(pluginVue.configs.base.rules as any),
+        ...pluginVue.configs.base.rules,
 
         ...(vueVersion === 2
           ? {
@@ -136,7 +136,7 @@ export async function vue(
         ],
         "vue/component-name-in-template-casing": ["error", "PascalCase"],
         "vue/component-options-name-casing": ["error", "PascalCase"],
-        // this is deprecated
+        /** this is deprecated */
         "vue/component-tags-order": "off",
         "vue/custom-event-name-casing": ["error", "camelCase"],
         "vue/define-macros-order": [
@@ -159,7 +159,7 @@ export async function vue(
         "vue/html-quotes": "off",
         "vue/html-self-closing": "off",
         "vue/max-attributes-per-line": "off",
-        // conflict with prettier
+        /** conflict with prettier */
         "vue/max-len": "off",
         "vue/multi-word-component-names": "off",
         "vue/multiline-html-element-content-newline": "off",

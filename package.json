@@ -18,7 +18,7 @@
     "build": "pnpm run typegen && tsdown --clean --dts",
     "stub": "tsdown",
     "dev": "npx @eslint/config-inspector --host 0.0.0.0",
-    "build:inspector": "pnpm build && npx @eslint/config-inspector build",
+    "build:inspector": "pnpm build && npx @eslint/config-inspector build --stats --config eslint.config.ts",
     "watch": "tsdown --watch",
     "lint": "eslint .",
     "test": "vitest",

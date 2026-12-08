@@ -81,6 +81,7 @@ export const defaultPluginRenaming = {
  * @returns {Promise<FlatConfigComposer<TypedFlatConfigItem, ConfigNames>>}
  *  The merged ESLint configurations.
  */
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export function xwbx(
   options: OptionsConfig & Omit<TypedFlatConfigItem, "files" | "ignores"> = {},
   ...userConfigs: Awaitable<

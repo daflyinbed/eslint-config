@@ -8,6 +8,7 @@ export default xwbx(
     typescript: {
       erasableOnly: true,
     },
+    antislop: true,
     vue: {
       a11y: true,
     },

@@ -20,7 +20,7 @@ export async function jsonc(
       language: "jsonc/x",
       name: "xwbx/jsonc",
       plugins: {
-        jsonc: pluginJsonc as any,
+        jsonc: pluginJsonc,
       },
       rules: {
         "jsonc/no-bigint-literals": "error",
