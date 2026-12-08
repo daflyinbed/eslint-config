@@ -240,6 +240,15 @@ export interface OptionsAntislop extends OptionsOverrides {
    * @default true
    */
   sonarjs?: boolean;
+
+  /**
+   * Maximum allowed cognitive complexity for `sonarjs/cognitive-complexity`.
+   *
+   * Pass `false` to disable the rule entirely.
+   *
+   * @default 15
+   */
+  cognitiveComplexity?: number | false;
 }
 
 export interface OptionsUnicorn extends OptionsOverrides {

@@ -96,8 +96,8 @@ catalogs:
       specifier: ^0.5.3
       version: 0.5.3
     eslint-plugin-slop:
-      specifier: 0.1.1
-      version: 0.1.1
+      specifier: 0.1.2
+      version: 0.1.2
     eslint-plugin-solid:
       specifier: ^0.14.5
       version: 0.14.5
@@ -407,7 +407,7 @@ importers:
         version: 0.5.3(eslint@10.8.0(jiti@2.7.0)(supports-color@7.1.0))
       eslint-plugin-slop:
         specifier: catalog:peer
-        version: 0.1.1(eslint@10.8.0(jiti@2.7.0)(supports-color@7.1.0))
+        version: 0.1.2(eslint@10.8.0(jiti@2.7.0)(supports-color@7.1.0))
       eslint-plugin-solid:
         specifier: catalog:peer
         version: 0.14.5(eslint@10.8.0(jiti@2.7.0)(supports-color@7.1.0))(supports-color@7.1.0)(typescript@6.0.3)
@@ -2676,8 +2676,8 @@ packages:
     peerDependencies:
       eslint: '>=9.38.0'
 
-  eslint-plugin-slop@0.1.1:
-    resolution: {integrity: sha512-Zcp3WvGF1uC1599Sg0ZZr9kFa/9nGYEDBbw+ZePXD/tuS0MhiiHXv2u5jTtOk1Ou9yxCoG5t3LqFDAV4T7Z9FA==}
+  eslint-plugin-slop@0.1.2:
+    resolution: {integrity: sha512-m8jAn2AxIoqW/H+K5UQGev8tqQefomswK3fr+2YnrLzgZ5kXwEjD54AiuuyfoMt4eoiTP1dJFJ3/t526LGOG+Q==}
     peerDependencies:
       eslint: ^10.0.0
 
@@ -6495,7 +6495,7 @@ snapshots:
       regexp-ast-analysis: 0.7.1
       scslre: 0.3.0
 
-  eslint-plugin-slop@0.1.1(eslint@10.8.0(jiti@2.7.0)(supports-color@7.1.0)):
+  eslint-plugin-slop@0.1.2(eslint@10.8.0(jiti@2.7.0)(supports-color@7.1.0)):
     dependencies:
       diff: 9.0.0
       eslint: 10.8.0(jiti@2.7.0)(supports-color@7.1.0)
