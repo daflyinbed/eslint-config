@@ -107,7 +107,7 @@ export default xwbx(
   `,
       );
 
-      await x("npx", ["eslint", ".", "--fix"], {
+      await x("pnpm", ["exec", "eslint", ".", "--fix"], {
         throwOnError: true,
         nodeOptions: {
           cwd: target,
