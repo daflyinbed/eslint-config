@@ -5,10 +5,17 @@ minimumReleaseAgeExclude:
 
 minimumReleaseAgeExcludePrune: true
 
+strictPeerDependencies: false
 shellEmulator: true
 
 packages:
   - fixtures/*
+
+allowBuilds:
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild
+  - unrs-resolver
 
 catalogs:
   dev:
@@ -93,12 +100,3 @@ catalogs:
     toml-eslint-parser: ^1.0.3
     vue-eslint-parser: ^10.4.1
     yaml-eslint-parser: ^2.1.0
-
-onlyBuiltDependencies:
-  - esbuild
-  - unrs-resolver
-
-allowBuilds:
-  esbuild: true
-
-strictPeerDependencies: false
