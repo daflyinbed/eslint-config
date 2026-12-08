@@ -3,6 +3,7 @@ import { findUpSync } from "find-up-simple";
 import { isPackageExists } from "local-pkg";
 import {
   angular,
+  antislop,
   astro,
   command,
   comments,
@@ -91,6 +92,7 @@ export function xwbx(
 ): FlatConfigComposer<TypedFlatConfigItem, ConfigNames> {
   const {
     angular: enableAngular = false,
+    antislop: enableAntislop = false,
     astro: enableAstro = isPackageExists("astro"),
     autoRenamePlugins = true,
     componentExts = [],
@@ -226,6 +228,17 @@ export function xwbx(
         componentExts,
         overrides: getOverrides(options, "typescript"),
         type: appType,
+      }),
+    );
+  }
+
+  // Registered after the TypeScript config so its `ts/no-explicit-any` override takes effect
+  if (enableAntislop) {
+    configs.push(
+      antislop({
+        ...resolveSubOptions(options, "antislop"),
+        overrides: getOverrides(options, "antislop"),
+        typescript: !!enableTypeScript,
       }),
     );
   }

@@ -1,5 +1,6 @@
 /* eslint perfectionist/sort-exports: "error" */
 export * from "./angular";
+export * from "./antislop";
 export * from "./astro";
 export * from "./command";
 export * from "./comments";
