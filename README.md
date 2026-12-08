@@ -404,6 +404,38 @@ export default xwbx({
 });
 ```
 
+### Different Project Types in a Monorepo
+
+`type` is an option for the `xwbx()` factory, rather than a property of an ESLint
+flat config or a composer override. To share an application config with library
+packages, keep `type: "app"` and add a file-scoped rule override for the libraries:
+
+```js
+// eslint.config.js
+import xwbx from "@xwbx/eslint-config";
+
+export default xwbx(
+  { type: "app" },
+  {
+    files: ["packages/libs/**/*.?([cm])ts", "packages/libs/**/*.?([cm])tsx"],
+    rules: {
+      "ts/explicit-function-return-type": [
+        "error",
+        {
+          allowExpressions: true,
+          allowHigherOrderFunctions: true,
+          allowIIFEs: true,
+        },
+      ],
+    },
+  },
+);
+```
+
+This requires explicit function return types in the selected library files while
+preserving the application behavior elsewhere. Adjust the library paths to match
+your workspace.
+
 ### Vue
 
 Vue support is detected automatically by checking if `vue` is installed in your project. You can also explicitly enable/disable it:
