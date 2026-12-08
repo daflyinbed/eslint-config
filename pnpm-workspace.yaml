@@ -3,6 +3,8 @@ catalogMode: prefer
 minimumReleaseAgeExclude:
   - eslint-plugin-yml@3.5.0
 
+minimumReleaseAgeExcludePrune: true
+
 shellEmulator: true
 
 packages:

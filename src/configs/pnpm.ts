@@ -76,6 +76,7 @@ export async function pnpm(
           "error",
           {
             settings: {
+              minimumReleaseAgeExcludePrune: true,
               shellEmulator: true,
               // trustPolicy: "no-downgrade",
             },
